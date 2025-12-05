@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>랜덤 문구</title>
+  <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --card-bg: rgba(255,255,255,0.92);
+      --accent: #2b7a3a;
+    }
+    html,body{
+      height:100%;
+      margin:0;
+      font-family: 'Jua', sans-serif;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      background-color: #e8f6ed;
+      /* 네잎클로버 패턴을 SVG 데이터 URI로 넣음 (반복 배경) */
+      background-image: url("data:image/svg+xml;utf8,\
+<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'>\
+  <defs>\
+    <g id='clover' transform='translate(10,10)'>\
+      <path d='M20 8c0 5.523-4.477 10-10 10S0 13.523 0 8 4.477-2 10-2s10 4.477 10 10z' fill='%232b7a3a' transform='translate(0,0) rotate(0) translate(10,10)'/>\
+      <path d='M20 8c0 5.523-4.477 10-10 10S0 13.523 0 8 4.477-2 10-2s10 4.477 10 10z' fill='%23349b52' transform='translate(40,0) rotate(90) translate(10,10)'/>\
+      <path d='M20 8c0 5.523-4.477 10-10 10S0 13.523 0 8 4.477-2 10-2s10 4.477 10 10z' fill='%233aa65a' transform='translate(0,40) rotate(-90) translate(10,10)'/>\
+      <path d='M20 8c0 5.523-4.477 10-10 10S0 13.523 0 8 4.477-2 10-2s10 4.477 10 10z' fill='%2341b86a' transform='translate(40,40) rotate(180) translate(10,10)'/>\
+      <circle cx='30' cy='30' r='6' fill='%231b5f2b'/>\
+    </g>\
+  </defs>\
+  <rect width='160' height='160' fill='transparent'/>\
+  <use href='%23clover' x='0' y='0'/>\
+  <use href='%23clover' x='80' y='0'/>\
+  <use href='%23clover' x='0' y='80'/>\
+  <use href='%23clover' x='80' y='80'/>\
+</svg>");
+      background-repeat: repeat;
+      background-size: 160px 160px;
+    }
+
+    .wrap{
+      min-height:100%;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:32px;
+      box-sizing:border-box;
+    }
+
+    .card{
+      background: var(--card-bg);
+      border-radius:18px;
+      padding:28px 36px;
+      max-width:880px;
+      width:100%;
+      box-shadow: 0 8px 30px rgba(20,40,20,0.08);
+      text-align:center;
+      backdrop-filter: blur(4px);
+    }
+
+    .message{
+      font-size: clamp(20px, 4.5vw, 36px);
+      color: #0f3c20;
+      line-height:1.4;
+      margin:10px 0 18px 0;
+      word-break:keep-all;
+      transition: opacity 0.25s ease;
+    }
+
+    .meta{
+      display:flex;
+      gap:12px;
+      justify-content:center;
+      align-items:center;
+      margin-top:12px;
+    }
+
+    .btn{
+      font-family: 'Jua', sans-serif;
+      border: none;
+      padding:10px 16px;
+      border-radius:12px;
+      cursor:pointer;
+      font-size:16px;
+      background: linear-gradient(180deg, #4fb86a, #2b7a3a);
+      color:white;
+      box-shadow: 0 6px 18px rgba(43,122,58,0.24);
+    }
+
+    .small{
+      font-size:14px;
+      color:#2b7a3a;
+      opacity:0.95;
+    }
+
+    @media (max-width:420px){
+      .card{ padding:20px; border-radius:14px; }
+      .message{ font-size:20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card" role="main" aria-live="polite">
+      <div id="message" class="message">로딩 중...</div>
+      <div class="meta">
+        <button id="newBtn" class="btn" type="button">다른 문구 보기</button>
+        <div class="small">QR로 접근하면 이 페이지가 표시됩니다</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const messages = [
+      "네잎클로버처럼 오늘도 행운이 함께하길",
+      "작은 순간들이 모여 큰 기쁨이 됩니다",
+      "당신의 미소가 누군가의 하루를 밝힙니다",
+      "한 걸음씩, 지금 이 순간이 소중합니다",
+      "곧 좋은 일이 찾아올 거예요",
+      "오늘도 잘하고 있어요",
+      "새로운 시작에 응원을 보냅니다",
+      "머물러도 괜찮고, 움직여도 괜찮습니다",
+      "작은 용기가 큰 변화를 만듭니다",
+      "여유를 잊지 않는 하루가 되길",
+      "당신은 이미 충분히 멋집니다",
+      "의외의 곳에서 행운을 만나게 될 거예요",
+      "지금 하는 일이 언젠가 큰 도움이 됩니다",
+      "사소한 친절이 큰 울림을 만듭니다",
+      "오늘은 나에게 친절한 날로 정해요",
+      "마음의 리듬을 느껴보세요",
+      "바쁜 와중에도 숨은 축복을 찾아보세요",
+      "기억해요: 쉬어가는 것도 용기입니다",
+      "소중한 사람에게 짧게라도 안부를 전해보세요",
+      "실패는 다음 성공을 위한 값진 자산입니다"
+    ];
+
+    function pickRandom() {
+      return messages[Math.floor(Math.random() * messages.length)];
+    }
+
+    const msgEl = document.getElementById('message');
+    const btn = document.getElementById('newBtn');
+
+    function showMessage() {
+      const text = pickRandom();
+      msgEl.style.opacity = 0;
+      setTimeout(() => {
+        msgEl.textContent = text;
+        msgEl.style.opacity = 1;
+      }, 200);
+    }
+
+    // 첫 로드 시 문구 표시
+    window.addEventListener('DOMContentLoaded', () => {
+      showMessage();
+    });
+
+    // 버튼 클릭 시 새 문구 표시
+    btn.addEventListener('click', () => {
+      showMessage();
+    });
+
+    // QR에서 들어오는 경우(옵션): URL 파라미터 ?m=... 으로 특정 문구 표시 가능
+    (function() {
+      const params = new URLSearchParams(location.search);
+      const m = params.get('m');
+      if (m) {
+        try {
+          const decoded = decodeURIComponent(m);
+          if (decoded.trim()) {
+            msgEl.textContent = decoded;
+          }
+        } catch (e) { /* 무시 */ }
+      }
+    })();
+  </script>
+</body>
+</html>
